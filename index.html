@@ -63,6 +63,7 @@
   #gate.hide{display:none}
   #netWarn{position:fixed;top:10px;right:12px;z-index:60;background:#b9411f;color:#fff;font-weight:700;font-size:15px;padding:7px 14px;border-radius:999px;display:none;box-shadow:0 4px 14px rgba(0,0,0,.35)}
   #netWarn.show{display:block}
+  #verTag{position:fixed;top:8px;left:12px;z-index:70;font-size:12px;color:rgba(255,255,255,.45);pointer-events:none;user-select:none}
   #sndState{position:fixed;bottom:10px;left:12px;z-index:30;font-size:13px;padding:4px 11px;border-radius:999px;background:rgba(0,0,0,.35);color:#cfe;pointer-events:none;transition:opacity .6s}
   #sndState.loading{color:#ffe27a}
   #sndState.fail{background:#b9411f;color:#fff;font-weight:700}
@@ -177,6 +178,7 @@
   </form>
 </div>
 <div id="netWarn"></div>
+<div id="verTag">v1.1.0 · 2026-12-17</div>
 <div id="sndState" class="loading">⏳ 음원 받는 중…</div>
 <div id="ending" class="hide">
   <canvas id="confetti"></canvas>
