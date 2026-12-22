@@ -7,7 +7,7 @@
 <script>
 /* ===== 설정: 다른 행사에 쓸 때는 여기만 고칩니다 ===== */
 const APP = {
-  v: "1.2.0", d: "2026-12-22",   // 고칠 때마다 version.json과 함께 올립니다
+  v: "1.3.0", d: "2026-12-23",   // 고칠 때마다 version.json과 함께 올립니다
   name: "도전! 골든벨",
   year: "2026",
   secs: 10,                      // 답 쓰는 시간(초). 화면의 '소리와 목소리'에서 바꾼 값이 있으면 그 값이 먼저입니다
@@ -116,6 +116,7 @@ const APP = {
   /* 비밀번호 */
   #gate{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;align-items:center;justify-content:center}
   #gate.hide{display:none}
+  #gate{overflow:auto;padding:16px 0} #gate form{margin:auto}
   #gate form{width:min(440px,90vw);font-size:18px}
   #gate h2{margin:0 0 28px;font-size:38px;font-weight:800;color:var(--gold)}
   #gate label{display:block;margin-bottom:8px;color:var(--muted)}
@@ -124,6 +125,12 @@ const APP = {
   #gate button{width:100%;min-height:60px;font-size:22px}
   .edge-note{margin-top:22px;font-size:17px;line-height:1.55;color:var(--muted)}
   .edge-note.ewarn{color:#ffe2a3;background:#3b2a12;border-radius:14px;padding:14px 16px}
+  /* Edge가 아닐 때: Edge로 열기를 맨 위에, 입장은 그다음 */
+  #edgeOpen{width:100%;min-height:60px;font-size:22px;margin:12px 0 0;text-decoration:none}
+  .edge-note a:not(.main-btn){color:inherit}
+  .edge-note small{display:block;margin-top:10px;font-size:16px}
+  #gate.move h2{margin-bottom:18px} #gate.move .edge-note{margin:0 0 24px}
+  #gate.move #gateBtn{background:var(--panel);color:var(--text);border:1px solid var(--line)}
   /* 비밀번호 직후: 암전 → 3초 카운트 → 오프닝 영상 */
   #introV{position:fixed;inset:0;z-index:45;background:#000;display:flex;align-items:center;justify-content:center}
   #introV.hide{display:none}
@@ -218,6 +225,17 @@ const APP = {
   @media (max-width:1150px){footer kbd,footer .sub-btn .ic{display:none}}
   @media (max-width:960px){#steps{display:none} footer{justify-content:center;flex-wrap:wrap} .cols{grid-template-columns:minmax(0,1fr)} #menu{bottom:auto;top:60px} footer .main-btn{order:-1;flex:1 0 100%}}
   @media (max-width:560px){header{flex-wrap:wrap;gap:.2em .8em} footer .sub-btn{flex:1;padding:.55em .3em} .mrow,.sheet-actions{flex-wrap:wrap} .mname{flex-basis:60%} #title .tip{bottom:84px;right:var(--edge)} .sheet{padding:20px 16px}}
+  /* 휴대폰, 태블릿: 화면을 누르거나 밀어서 넘김 */
+  main{touch-action:pinch-zoom} footer button{touch-action:manipulation}
+  #endClose{display:none;position:absolute;right:var(--edge);bottom:16px;z-index:1}
+  .thint{flex-basis:100%;margin-top:1.2em;font-size:clamp(17px,1.5vw,24px)}
+  @media (pointer:coarse){main{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none} footer kbd,#ending .etip{display:none} #endClose{display:inline-flex} body.hosted footer{opacity:1}}
+  /* 휴대폰을 가로로: 높이가 낮아 문제 윗부분이 잘리지 않게 단추를 한 줄로 */
+  @media (pointer:coarse) and (max-height:500px){
+    header{padding-top:8px;min-height:0} main{padding:4px 5vw} #content{gap:8px} .stage{min-height:64px;gap:6px}
+    footer{flex-wrap:nowrap;padding:4px var(--edge) 8px} footer .main-btn{order:0;flex:1;min-width:0;min-height:48px} footer .sub-btn{flex:none;padding:.4em .7em}
+    .ring{width:110px;height:110px} .answer b{font-size:72px} #menu{top:8px;max-height:calc(100vh - 16px)}
+  }
   @media (prefers-reduced-motion:reduce){.call,.dot{animation:none}}
 </style>
 </head>
@@ -243,11 +261,12 @@ const APP = {
   <h1>축하합니다!</h1>
   <div class="sub" id="endSub"></div>
   <div class="etip">Esc를 누르면 진행 화면으로 돌아갑니다</div>
+  <button class="sub-btn" id="endClose" type="button" data-ic="back">진행 화면으로</button>
 </div>
 <div id="introV" class="hide">
   <div id="introCount"></div>
   <video id="introVideo" src="assets/intro.mp4" preload="auto" playsinline></video>
-  <div class="vtip">Esc 또는 → 를 누르면 영상을 건너뜁니다</div>
+  <div class="vtip" id="introTip">Esc 또는 → 를 누르면 영상을 건너뜁니다</div>
 </div>
 <div id="title">
   <img id="customTitle" alt="첫 화면" style="display:none">
@@ -258,7 +277,7 @@ const APP = {
   </div>
   <button id="titleHost" class="sub-btn" data-ic="screens">사회자 화면</button>
   <button id="titleJump" class="sub-btn" data-ic="grid" title="창이 닫혔을 때 이어 하기">문항 이동</button>
-  <div class="tip"><kbd>→</kbd> 또는 화면 누르기: 인트로 음악, 한 번 더 누르면 1번 문제</div>
+  <div class="tip" id="titleTip"><kbd>→</kbd> 또는 화면 누르기: 인트로 음악, 한 번 더 누르면 1번 문제</div>
 </div>
 
 <header>
@@ -470,6 +489,13 @@ document.getElementById("verTag").textContent = `v${APP.v} · ${APP.d}`;
 document.getElementById("endSub").textContent = `${APP.year} ${APP.name}`;
 document.getElementById("gateName").textContent = document.title = APP.name;
 
+/* 손가락으로 쓰는 기기(휴대폰, 태블릿)에서는 키 이름 대신 누르는 방법을 안내 */
+const TOUCH = matchMedia("(pointer:coarse)").matches;
+if (TOUCH){
+  document.getElementById("introTip").textContent = "화면을 누르면 영상을 건너뜁니다";
+  document.getElementById("titleTip").textContent = "화면을 누르면 인트로 음악, 한 번 더 누르면 1번 문제";
+}
+
 /* ---------- 문항 데이터 ---------- */
 const SAMPLE = [
   {
@@ -655,7 +681,7 @@ function setNetFail(on){
   NET.failUntil = on ? Date.now() + 60000 : 0;     // 1분 동안은 오프라인 목소리, 그 뒤 다시 인터넷 목소리 시도
   const b = $("netWarn"); if (!b) return;
   const off = offlineVoice();
-  b.textContent = off ? "인터넷 음성 연결이 끊겨 오프라인 목소리로 읽습니다" : "인터넷 음성 연결이 끊겼습니다. ↓ 직접 읽기로 진행해 주세요";
+  b.textContent = off ? "인터넷 음성 연결이 끊겨 오프라인 목소리로 읽습니다" : `인터넷 음성 연결이 끊겼습니다. ${TOUCH ? "" : "↓ "}직접 읽기로 진행해 주세요`;
   b.classList.toggle("show", !!on);
 }
 function utterAll(list){
@@ -940,7 +966,7 @@ function goIdle(){
   state = "idle"; renderQuestion();
   showQ(false); setStep(0);
   const q = QUESTIONS[qi];
-  setStage(`<div class="standby"><b>${qi+1}번 문제</b>${[mode === "revival" ? "패자부활전" : "", q.field || q.subject, q.type === "OX" ? "O, X 문제" : ""].filter(Boolean).map(t => `<span>${esc(t)}</span>`).join("")}</div>`);
+  setStage(`<div class="standby"><b>${qi+1}번 문제</b>${[mode === "revival" ? "패자부활전" : "", q.field || q.subject, q.type === "OX" ? "O, X 문제" : ""].filter(Boolean).map(t => `<span>${esc(t)}</span>`).join("")}${TOUCH && qi === 0 ? '<span class="thint">화면을 누르면 다음, 오른쪽으로 밀면 이전</span>' : ""}</div>`);
   setMain("다음: 문제 읽기", "play");
 }
 // 진행 멘트: 앞부분은 보통, 뒷부분은 높고 빠르게 (시험 페이지에서 고른 값: 높낮이 1.45, 속도 1.10, 쉼 0)
@@ -1101,6 +1127,27 @@ function leaveTitle(){
   $("title").classList.add("hide"); qi = 0; goIdle();
 }
 $("title").onclick = leaveTitle;
+/* ---------- 터치: 누르거나 왼쪽으로 밀면 다음(→), 오른쪽으로 밀면 이전(←). 마우스 동작은 그대로 ---------- */
+let tch = null, tchAt = 0;
+const tchNext = () => { if (Date.now() - tchAt < 400) return; tchAt = Date.now(); audioUnlock(); if (!$("mainBtn").disabled) next(); };   // 두 번 톡톡 눌러도 한 단계만
+$("mainArea").addEventListener("pointerdown", e => {
+  if (!e.isPrimary){ tch = null; return; }        // 두 손가락(확대)은 넘기지 않음
+  tch = e.pointerType === "mouse" || menuOpen() ? null : { x: e.clientX, y: e.clientY };   // 더 보기가 열려 있으면 닫기만
+});
+$("mainArea").addEventListener("pointercancel", () => { tch = null; });
+$("mainArea").addEventListener("pointerup", e => {
+  if (!tch || !e.isPrimary) return;
+  const dx = e.clientX - tch.x, dy = e.clientY - tch.y;
+  if (Math.hypot(dx, dy) < 12) return;            // 살짝 누른 것은 아래 click에서
+  tch = null;
+  if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 2) return;
+  if (dx < 0) tchNext(); else { audioUnlock(); prevQuestion(); }
+});
+$("mainArea").addEventListener("click", () => { if (tch){ tch = null; tchNext(); } });
+let introTouch = false, introAt = 0;
+$("introV").addEventListener("pointerdown", e => { introTouch = e.pointerType !== "mouse"; });
+$("introV").addEventListener("click", () => { if (introTouch && Date.now() - introAt > 800) endIntro(); });   // 입장을 두 번 누른 것은 무시
+$("endClose").onclick = () => closeEnding();
 document.addEventListener("keydown", onKey);
 function onKey(e){
   if (!$("ending").classList.contains("hide")){ e.preventDefault(); if (e.key === "Escape") closeEnding(); return; }
@@ -1333,7 +1380,7 @@ let introActive = false, introTimer = null, introTrial = false;
 function playIntro(trial = false){
   introTrial = trial; if (trial) goIdle();
   const box = $("introV"), v = $("introVideo"), c = $("introCount");
-  introActive = true; bgmStop(0.2); box.classList.remove("hide"); v.style.display = "none"; v.pause();
+  introActive = true; introAt = Date.now(); bgmStop(0.2); box.classList.remove("hide"); v.style.display = "none"; v.pause();
   let n = 3;
   const show = () => { c.textContent = n; c.classList.remove("pulse"); void c.offsetWidth; c.classList.add("pulse"); beep(n > 1 ? 660 : 990, 0.12); };
   c.style.display = ""; show();
@@ -1621,15 +1668,28 @@ $("tplBtn").onclick = async () => {
 function showMentMode(){ const b = $("mentBtn"); b.querySelector("span").textContent = S.humanMent ? "멘트: 사람" : "멘트: AI"; }
 $("mentBtn").addEventListener("click", () => {
   S.humanMent = !S.humanMent; savePrefs(); showMentMode();
-  toast(S.humanMent ? "'정답을 써주세요', '정답판을 들어주세요'는 사회자가 직접 말합니다. 말한 뒤 → 를 누르세요." : "진행 멘트를 AI 목소리가 합니다.");
+  toast(S.humanMent ? `'정답을 써주세요', '정답판을 들어주세요'는 사회자가 직접 말합니다. 말한 뒤 ${TOUCH ? "화면을" : "→ 를"} 누르세요.` : "진행 멘트를 AI 목소리가 합니다.");
 });
 showMentMode();
 
-/* ---------- Edge 안내 ---------- */
-if (!/Edg\//.test(navigator.userAgent)){
-  const n = $("edgeNote"); n.classList.add("ewarn");
-  n.innerHTML = "지금은 Edge가 아닌 브라우저입니다. 문제 읽기 목소리가 나오지 않거나 다를 수 있으니 <b>Microsoft Edge</b>로 다시 접속해 주세요.";
-}
+/* ---------- Edge 안내: Edge가 아니면 이 주소를 Edge로 여는 단추 (자동으로 넘기는 것은 브라우저가 막음) ---------- */
+(() => {
+  const ua = navigator.userAgent;
+  if (/Edg(A|iOS)?\//.test(ua)) return;
+  const n = $("edgeNote"), here = location.host + location.pathname;
+  const android = /Android/i.test(ua), ios = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  const store = android ? "https://play.google.com/store/apps/details?id=com.microsoft.emmx" : "https://apps.apple.com/app/id1288723196";
+  const go = location.protocol !== "https:" ? "" :
+    android ? `intent://${here}#Intent;scheme=https;package=com.microsoft.emmx;S.browser_fallback_url=${encodeURIComponent(store)};end` :
+    ios ? `microsoft-edge-https://${here}` :
+    /Windows NT/.test(ua) ? `microsoft-edge:https://${here}` : "";
+  n.classList.add("ewarn");
+  n.innerHTML = "지금은 Edge가 아닌 브라우저입니다. 문제 읽기 목소리가 나오지 않거나 다를 수 있으니 <b>Microsoft Edge</b>로 " + (go ? "열어 주세요." : "다시 접속해 주세요.");
+  if (!go) return;
+  n.insertAdjacentHTML("beforeend", `<a class="main-btn" id="edgeOpen">Edge로 열기</a>` + (android || ios ? `<small>Edge가 없으면 <a href="${store}" target="_blank" rel="noopener">먼저 설치하기</a></small>` : ""));
+  $("edgeOpen").href = go;
+  $("gateName").after(n); $("gate").classList.add("move");
+})();
 
 /* ---------- 종료(우승자 결정): 두 번 눌러 확정 ---------- */
 let endArmT = null;
