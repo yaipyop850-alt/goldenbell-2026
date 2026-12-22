@@ -53,6 +53,10 @@ const APP = {
   main{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 5vw;text-align:center}
   #content{display:flex;flex-direction:column;align-items:center;gap:24px;width:100%}
   .question{font-size:clamp(38px,5.6vw,92px);font-weight:700;line-height:1.4;max-width:1500px;white-space:pre-line}
+  /* 선지: 묶음은 가운데에 두고, 번호의 시작점은 왼쪽으로 맞춤 */
+  .opts{width:fit-content;max-width:100%;margin:.12em auto 0;text-align:left;white-space:normal}
+  .opt{display:flex;gap:.35em} .opt .mk{flex:none}
+  .opt-row{display:flex;flex-wrap:wrap;gap:0 1.1em}
   .question.m{font-size:clamp(32px,4.5vw,74px)}
   .question.l{font-size:clamp(28px,3.6vw,60px)}
   #qimg{display:block;margin:10px auto 0;max-width:min(92%,1100px);max-height:56vh;width:auto;height:auto;object-fit:contain;border-radius:18px;background:#fff}
@@ -100,8 +104,8 @@ const APP = {
   .main-btn:disabled{background:#2f6049;color:#d5e6dc;cursor:default}
   footer .main-btn{font-size:1.15em;min-width:12.6em;min-height:clamp(56px,4vw,76px)}
   kbd{font:inherit;opacity:.85}
-  #menu{position:fixed;right:var(--edge);bottom:calc(clamp(56px,4vw,76px) + clamp(12px,1.6vw,30px) + 18px);z-index:25;width:min(26em,92vw);max-height:calc(100vh - 130px);overflow:auto;background:var(--deep);border:1px solid var(--line);border-radius:22px;padding:1em;box-shadow:0 18px 50px rgba(0,0,0,.45)}
-  .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:.6em}
+  #menu{position:fixed;right:var(--edge);bottom:calc(clamp(56px,4vw,76px) + clamp(12px,1.6vw,30px) + 18px);z-index:25;width:min(33em,92vw);max-height:calc(100vh - 130px);overflow:auto;background:var(--deep);border:1px solid var(--line);border-radius:22px;padding:1em;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+  .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:.6em}
   .tiles button{aspect-ratio:1;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;text-align:left;border-radius:16px;padding:.75em;background:var(--panel);color:var(--text);border:1px solid var(--line);font-size:inherit;font-weight:600;line-height:1.25;cursor:pointer}
   .tiles button:hover{border-color:var(--muted)}
   .tiles .ic{width:1.8em;height:1.8em}
@@ -135,6 +139,7 @@ const APP = {
   #title .emblem{height:min(24vh,17vw);animation:rise .9s .5s ease-out both;
     filter:drop-shadow(0 0 1.5px rgba(255,255,255,.95)) drop-shadow(0 0 14px rgba(255,255,255,.45))}
   #title .logo{width:min(56vw,88vh);animation:pop 1s cubic-bezier(.2,1.4,.4,1) both}
+  #title .logo.own{max-height:46vh;object-fit:contain} #title .emblem.own{max-width:46%;object-fit:contain}
   #title .emblem.e2{animation-delay:.75s}
   #titleJump{position:absolute;right:var(--edge);bottom:clamp(12px,1.6vw,30px);z-index:1}
   #title .tip{position:absolute;bottom:clamp(20px,2.2vw,42px);left:var(--edge);color:var(--muted)}
@@ -163,11 +168,14 @@ const APP = {
   .warn{background:#3b2a12;color:#ffe2a3;border-radius:12px;padding:12px 14px;margin-bottom:16px;display:none}
   .hint{color:var(--muted);line-height:1.6;margin:0 0 12px}
   .hint b{color:var(--text)}
-  .mrow{display:flex;align-items:center;gap:8px;margin:8px 0}
-  .mrow span{width:86px;color:var(--muted);flex:none} .mrow b{flex:1;min-width:0;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mrow{display:flex;align-items:center;gap:10px;margin:8px 0}
+  .thumb{width:92px;height:56px;flex:none;border-radius:10px;background:var(--bg);color:var(--muted);display:flex;align-items:center;justify-content:center;font-size:20px;overflow:hidden}
+  .thumb img{max-width:100%;max-height:100%;object-fit:contain}
+  .mname{flex:1;min-width:0} .mname small{display:block;font-size:16px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mrow.on small{color:var(--gold)}
   .sheet .sub-btn{padding:8px 14px}
   .sheet .main-btn{font-size:20px;min-width:7em}
-  .sheet-actions{display:flex;gap:10px;justify-content:flex-end;align-items:center;margin-top:18px}
+  .sheet-actions{display:flex;gap:10px;justify-content:flex-end;align-items:center;margin-top:12px;position:sticky;bottom:-26px;background:var(--deep);padding:12px 0 20px;margin-bottom:-20px}
   label:focus-within{outline:3px solid var(--text);outline-offset:3px} .row label:focus-within{outline:none}
   .ptable-wrap{max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:12px;margin-top:12px}
   table.pt{width:100%;border-collapse:collapse;font-size:16px}
@@ -194,12 +202,14 @@ const APP = {
   #ending h1{position:relative;margin:0;font-size:min(17vw,30vh);font-weight:900;color:var(--gold);text-shadow:0 0 30px rgba(242,193,78,.55),0 6px 0 #8a5a00;animation:cheer 1.2s cubic-bezier(.2,1.5,.4,1) both;letter-spacing:.02em}
   #ending .sub{position:relative;margin-top:2vh;font-size:min(4vw,5vh);color:#fff;opacity:.9;animation:rise 1s .6s both}
   #ending:not(.go) h1,#ending:not(.go) .sub{visibility:hidden;animation:none}
+  #endVideo{display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+  #ending.own #endVideo{display:block} #ending.own h1,#ending.own .sub,#ending.own canvas{display:none}
   #ending .etip{position:absolute;right:var(--edge);bottom:14px;color:rgba(255,255,255,.55);font-size:15px}
   @keyframes cheer{from{opacity:0;transform:scale(.3) rotate(-6deg)}to{opacity:1;transform:none}}
   /* 좁은 화면 */
   @media (max-width:1150px){footer kbd,footer .sub-btn .ic{display:none}}
   @media (max-width:960px){#steps{display:none} footer{justify-content:center;flex-wrap:wrap} .cols{grid-template-columns:minmax(0,1fr)} #menu{bottom:auto;top:60px} footer .main-btn{order:-1;flex:1 0 100%}}
-  @media (max-width:560px){header{flex-wrap:wrap;gap:.2em .8em} footer .sub-btn{flex:1;padding:.55em .3em} .mrow,.sheet-actions{flex-wrap:wrap} .mrow b{flex-basis:60%} #title .tip{bottom:84px;right:var(--edge)} .sheet{padding:20px 16px}}
+  @media (max-width:560px){header{flex-wrap:wrap;gap:.2em .8em} footer .sub-btn{flex:1;padding:.55em .3em} .mrow,.sheet-actions{flex-wrap:wrap} .mname{flex-basis:60%} #title .tip{bottom:84px;right:var(--edge)} .sheet{padding:20px 16px} .tiles{grid-template-columns:repeat(3,1fr)}}
   @media (prefers-reduced-motion:reduce){.call,.dot{animation:none}}
 </style>
 </head>
@@ -221,6 +231,7 @@ const APP = {
 </div>
 <div id="ending" class="hide">
   <canvas id="confetti"></canvas>
+  <video id="endVideo" preload="auto" playsinline></video>
   <h1>축하합니다!</h1>
   <div class="sub" id="endSub"></div>
   <div class="etip">Esc를 누르면 진행 화면으로 돌아갑니다</div>
@@ -232,10 +243,10 @@ const APP = {
 </div>
 <div id="title">
   <img id="customTitle" alt="첫 화면" style="display:none">
-  <img class="logo" src="assets/logo.png" alt="도전! 골든벨">
+  <img class="logo" id="imgLogo" src="assets/logo.png" alt="도전! 골든벨">
   <div class="emblems">
-    <img class="emblem" src="assets/emblem.png" alt="주최 학교 교표">
-    <img class="emblem e2" src="assets/emblem2.png" alt="참가 학교 교표">
+    <img class="emblem" id="imgEmblem1" src="assets/emblem.png" alt="주최 학교 교표">
+    <img class="emblem e2" id="imgEmblem2" src="assets/emblem2.png" alt="참가 학교 교표">
   </div>
   <button id="titleJump" class="sub-btn" data-ic="grid" title="창이 닫혔을 때 이어 하기">문항 이동</button>
   <div class="tip"><kbd>→</kbd> 또는 화면 누르기: 인트로 음악, 한 번 더 누르면 1번 문제</div>
@@ -267,12 +278,14 @@ const APP = {
     <button id="jumpBtn" data-ic="grid"><span>문항 이동</span></button>
     <button id="revBtn" data-ic="flame"><span>패자부활전</span></button>
     <button id="openImport" data-ic="doc"><span>문항 등록</span></button>
+    <button id="resetBtn" data-ic="again"><span>1번으로</span></button>
+    <button id="toTitle" data-ic="back"><span>오프닝 화면</span></button>
     <button id="mentBtn" data-ic="mic" title="'정답을 써주세요', '정답판을 들어주세요'를 누가 말할지 고릅니다"><span>멘트: AI</span></button>
     <button id="openSettings" data-ic="gear"><span>소리와 목소리</span></button>
-    <button id="resetBtn" data-ic="again"><span>1번으로</span></button>
+    <button id="openMedia" data-ic="film"><span>화면과 영상</span></button>
   </div>
   <button id="endBtn" data-ic="trophy"><span>우승 화면으로 끝내기</span></button>
-  <p><span id="srcInfo"></span><br><kbd>Esc</kbd> 오프닝 화면으로</p>
+  <p><span id="srcInfo"></span></p>
 </div>
 
 <div class="overlay" id="settings">
@@ -292,14 +305,6 @@ const APP = {
         <h3>시간</h3>
         <div class="row"><label for="secs">답 쓰는 시간(초). O, X 문제는 최대 <span id="oxInfo"></span>초</label>
           <input type="number" id="secs" min="3" max="60" value="10"></div>
-        <h3>화면과 영상</h3>
-        <p class="hint">바꾼 파일은 이 PC의 브라우저에만 저장됩니다.</p>
-        <div class="mrow"><span>오프닝 영상</span><b id="mIntroState">기본 영상</b>
-          <label class="sub-btn">파일 선택<input type="file" id="mIntro" accept="video/*" class="vh"></label>
-          <button class="sub-btn" id="mIntroReset" type="button">기본으로</button></div>
-        <div class="mrow"><span>첫 화면</span><b id="mTitleState">기본 화면</b>
-          <label class="sub-btn">파일 선택<input type="file" id="mTitle" accept="image/*" class="vh"></label>
-          <button class="sub-btn" id="mTitleReset" type="button">기본으로</button></div>
       </section>
       <section>
         <h3>목소리</h3>
@@ -322,6 +327,41 @@ const APP = {
     <div class="sheet-actions">
       <button class="main-btn" id="closeSettings" type="button">완료</button>
     </div>
+  </div>
+</div>
+
+<div class="overlay" id="media">
+  <div class="sheet wide" role="dialog" aria-modal="true" tabindex="-1">
+    <h2>화면과 영상</h2>
+    <p class="hint">바꾼 파일은 <b>이 PC의 이 브라우저</b>에만 저장되고 인터넷에 올라가지 않습니다. 원래 화면과 영상은 그대로 있어 언제든 기본으로 되돌릴 수 있습니다.</p>
+    <h3>오프닝</h3>
+    <div class="mrow" data-media="intro"><span class="thumb" data-ic="film"></span>
+      <div class="mname"><strong>오프닝 영상</strong><small id="ms_intro"></small></div><button class="sub-btn" type="button" data-play="intro" data-ic="play">재생해 보기</button>
+      <label class="sub-btn">파일 선택<input type="file" accept="video/*" class="vh" aria-label="오프닝 영상 파일 선택"></label>
+      <button class="sub-btn" type="button" data-reset="intro">기본으로</button></div>
+    <h3>첫 화면</h3>
+    <div class="mrow" data-media="logo"><span class="thumb"><img id="th_logo" alt=""></span>
+      <div class="mname"><strong>제목 로고</strong><small id="ms_logo"></small></div>
+      <label class="sub-btn">파일 선택<input type="file" accept="image/*" class="vh" aria-label="제목 로고 파일 선택"></label>
+      <button class="sub-btn" type="button" data-reset="logo">기본으로</button></div>
+    <div class="mrow" data-media="emblem1"><span class="thumb"><img id="th_emblem1" alt=""></span>
+      <div class="mname"><strong>왼쪽 교표</strong><small id="ms_emblem1"></small></div>
+      <label class="sub-btn">파일 선택<input type="file" accept="image/*" class="vh" aria-label="왼쪽 교표 파일 선택"></label>
+      <button class="sub-btn" type="button" data-reset="emblem1">기본으로</button></div>
+    <div class="mrow" data-media="emblem2"><span class="thumb"><img id="th_emblem2" alt=""></span>
+      <div class="mname"><strong>오른쪽 교표</strong><small id="ms_emblem2"></small></div>
+      <label class="sub-btn">파일 선택<input type="file" accept="image/*" class="vh" aria-label="오른쪽 교표 파일 선택"></label>
+      <button class="sub-btn" type="button" data-reset="emblem2">기본으로</button></div>
+    <div class="mrow" data-media="title"><span class="thumb"><img id="th_title" alt=""></span>
+      <div class="mname"><strong>첫 화면 전체 그림</strong><small id="ms_title"></small></div>
+      <label class="sub-btn">파일 선택<input type="file" accept="image/*" class="vh" aria-label="첫 화면 전체 그림 파일 선택"></label>
+      <button class="sub-btn" type="button" data-reset="title">기본으로</button></div>
+    <h3>엔딩</h3>
+    <div class="mrow" data-media="ending"><span class="thumb" data-ic="film"></span>
+      <div class="mname"><strong>엔딩 영상</strong><small id="ms_ending"></small></div><button class="sub-btn" type="button" data-play="ending" data-ic="play">재생해 보기</button>
+      <label class="sub-btn">파일 선택<input type="file" accept="video/*" class="vh" aria-label="엔딩 영상 파일 선택"></label>
+      <button class="sub-btn" type="button" data-reset="ending">기본으로</button></div>
+    <div class="sheet-actions"><button class="main-btn" id="closeMedia" type="button">완료</button></div>
   </div>
 </div>
 
@@ -391,6 +431,7 @@ const ICON = {
  "trophy": "<path d=\"M8 4h8v6a4 4 0 01-8 0zM8 6H4.5c0 3 1.5 4.5 3.7 4.7M16 6h3.5c0 3-1.5 4.5-3.7 4.7M12 14v4M8.5 20.5h7\"/>",
  "gear": "<path d=\"M4 7h9M18 7h2M4 17h2M11 17h9\"/><circle cx=\"15.5\" cy=\"7\" r=\"2.5\"/><circle cx=\"8.5\" cy=\"17\" r=\"2.5\"/>",
  "ok": "<path d=\"M5 12.5l4.5 4.5L19 7.5\"/>",
+ "film": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2.5\"/><path d=\"M10 9.5v5l4.5-2.5z\"/>",
  "skip": "<path d=\"M4.5 6l7 6-7 6zM12.5 6l7 6-7 6z\"/>"
 };
 const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
@@ -804,7 +845,7 @@ function renderQuestion(){
     [q.field || q.subject].filter(Boolean).map(t=>`<span class="tag">${esc(t)}</span>`).join("") +
     (q.type === "OX" ? `<span class="tag ox">O, X 문제</span>` : "");
   // [[ ]] 안의 내용은 읽어 주기만 하고 화면에는 숨김 (받아쓰기 등)
-  $("question").innerHTML = esc(q.question).replace(/\[\[(.*?)\]\]/gs, `<span class="hidden-chip">소리로만 들려 드립니다</span>`);
+  $("question").innerHTML = layoutQuestion(esc(q.question).replace(/\[\[(.*?)\]\]/gs, `<span class="hidden-chip">소리로만 들려 드립니다</span>`));
   const len = q.question.length;
   $("question").className = "question" + (len > 130 ? " l" : len > 70 ? " m" : "");
   // 그림 문제
@@ -812,6 +853,21 @@ function renderQuestion(){
   const qi_ = $("qimg"); document.body.classList.toggle("imgonly", !!(q.image && q.imageOnly));
   if (q.image){ qi_.src = q.image; qi_.style.display = ""; qi_.onload = fit; } else { qi_.removeAttribute("src"); qi_.style.display = "none"; }
   fit();
+}
+// 선지 줄(①, ㉠, 1), 1., ㄱ. 로 시작하는 줄이 둘 이상)을 한 묶음으로 만들어 시작점을 맞춤. 글자는 바꾸지 않음
+const MARK = /^\s*([①-⑳㉠-㉭]|\(?\d{1,2}[.)](?=\s)|[ㄱ-ㅎ][.)](?=\s))\s*/;
+function layoutQuestion(html){
+  const opt = t => { const m = t.match(MARK); return `<div class="opt"><span class="mk">${m[1]}</span><span>${t.slice(m[0].length)}</span></div>`; };
+  const lines = html.split(/\r?\n/).map(t => ({ t, items: MARK.test(t) ? t.trim().split(/\s+(?=[①-⑳㉠-㉭])/) : null }));
+  if (lines.reduce((n, x) => n + (x.items ? x.items.length : 0), 0) < 2) return html;
+  const out = [];                                   // 이어진 선지 줄끼리 묶음
+  for (const x of lines){
+    const last = out[out.length-1];
+    if (!!x.items === !!(last && last.opts) && last) last.list.push(x); else out.push({ opts: !!x.items, list: [x] });
+  }
+  return out.map(g => g.opts
+    ? `<div class="opts">${g.list.map(x => x.items.length > 1 ? `<div class="opt-row">${x.items.map(opt).join("")}</div>` : opt(x.t)).join("")}</div>`
+    : `<div>${g.list.map(x => x.t).join("\n")}</div>`).join("");
 }
 function setStage(html){ $("stage").innerHTML = html; fit(); }
 // 화면에 다 들어오지 않으면 내용 전체를 조금씩 줄임 (프로젝터 해상도 차이 대비)
@@ -984,7 +1040,7 @@ function openJump(){
   let last = null; try{ last = JSON.parse(localStorage.getItem("gb_pos")||"null"); }catch(e){}
   const mk = (list, m) => list.map((q,i)=>{
     const cur = m===mode && i===qi, isLast = last && last.mode===m && last.qi===i;
-    return `<button data-m="${m}" data-i="${i}" class="${cur?'cur':''} ${isLast?'last':''}" title="${esc(q.question.slice(0,40))}">${i+1}</button>`; }).join("");
+    return `<button data-m="${m}" data-i="${i}" class="${cur?'cur':''} ${isLast?'last':''}" aria-label="${i+1}번">${i+1}</button>`; }).join("");
   $("jMain").innerHTML = mk(MAIN, "main");
   $("jRev").innerHTML = mk(REV, "revival"); $("jRevWrap").style.display = REV.length ? "" : "none";
   $("lastPos").textContent = last ? `마지막으로 진행한 문항: ${last.mode==="revival"?"패자부활전 ":"본 문제 "}${last.qi+1}번 (점선 표시)` : "";
@@ -1037,6 +1093,7 @@ document.addEventListener("keydown", e=>{
     return;
   }
   if ($("settings").classList.contains("open")) { if (e.key==="Escape") closeSettings(); return; }
+  if ($("media").classList.contains("open")) { if (e.key==="Escape") closeMedia(); return; }
   if ($("importer").classList.contains("open")) { if (e.key==="Escape") closeImport(); return; }
   if (menuOpen()){ if (e.key==="Escape"){ e.preventDefault(); setMenu(false, true); return; } if (e.key!=="Tab" && e.key!=="Shift") setMenu(false); }
   if ([" ","Enter","ArrowRight","PageDown"].includes(e.key)){ e.preventDefault(); audioUnlock(); if (!$("mainBtn").disabled) next(); }
@@ -1239,8 +1296,9 @@ $("gateForm").addEventListener("submit", async e=>{
   if (ok) playIntro();     // 비밀번호를 직접 입력했을 때만 (새로고침 자동 해제 때는 영상 생략)
 });
 /* ---------- 비밀번호 입력 후: 암전 → 3, 2, 1 → 오프닝 영상 → 도전 골든벨 첫 화면 ---------- */
-let introActive = false, introTimer = null;
-function playIntro(){
+let introActive = false, introTimer = null, introTrial = false;
+function playIntro(trial = false){
+  introTrial = trial; if (trial) goIdle();
   const box = $("introV"), v = $("introVideo"), c = $("introCount");
   introActive = true; bgmStop(0.2); box.classList.remove("hide"); v.style.display = "none"; v.pause();
   let n = 3;
@@ -1260,7 +1318,9 @@ function endIntro(){
   if (!introActive) return;
   introActive = false; clearInterval(introTimer);
   const v = $("introVideo"); v.onended = v.onerror = null; try{ v.pause(); }catch(e){}
-  $("introV").classList.add("hide"); $("title").classList.remove("hide");
+  $("introV").classList.add("hide");
+  if (introTrial){ introTrial = false; openMedia(); return; }
+  $("title").classList.remove("hide");
 }
 /* ---------- 히든 메뉴: 비밀번호 바꾸기 ---------- */
 const toB64 = u8 => { let s=""; for (let i=0;i<u8.length;i+=0x8000) s += String.fromCharCode.apply(null, u8.subarray(i,i+0x8000)); return btoa(s); };
@@ -1308,27 +1368,62 @@ function mediaDB(){
 }
 async function mediaSet(k, v){ const db = await mediaDB(); return new Promise((res, rej) => { const t = db.transaction("media","readwrite"); v === null ? t.objectStore("media").delete(k) : t.objectStore("media").put(v, k); t.oncomplete = res; t.onerror = () => rej(t.error); }); }
 async function mediaGet(k){ const db = await mediaDB(); return new Promise(res => { const r = db.transaction("media").objectStore("media").get(k); r.onsuccess = () => res(r.result || null); r.onerror = () => res(null); }); }
-const DEFAULT_INTRO = "assets/intro.mp4";
+const MEDIA = {     // 바꿀 수 있는 화면과 영상. src: 저장소에 있는 기본 파일(그대로 둠)
+  intro:   { name: "오프닝 영상", video: true, src: "assets/intro.mp4", base: "기본 영상" },
+  logo:    { name: "제목 로고", el: "imgLogo", src: "assets/logo.png", base: "기본 로고" },
+  emblem1: { name: "왼쪽 교표", el: "imgEmblem1", src: "assets/emblem.png", base: "기본 교표" },
+  emblem2: { name: "오른쪽 교표", el: "imgEmblem2", src: "assets/emblem2.png", base: "기본 교표" },
+  title:   { name: "첫 화면 전체 그림", src: "", base: "쓰지 않음. 고르면 로고와 교표 대신 이 그림만 나옵니다" },
+  ending:  { name: "엔딩 영상", video: true, src: "", base: "기본 축하 화면" }
+};
+const mediaURL = {};
 async function applyMedia(){
-  try{
-    const vid = await mediaGet("intro"), img = await mediaGet("title");
-    const v = $("introVideo");
-    if (vid){ v.src = URL.createObjectURL(vid.blob); $("mIntroState").textContent = vid.name; }
-    else { if (!v.src.endsWith(DEFAULT_INTRO)) v.src = DEFAULT_INTRO; $("mIntroState").textContent = "기본 영상"; }
-    const ci = $("customTitle");
-    if (img){ ci.src = URL.createObjectURL(img.blob); ci.style.display = "block"; $("title").classList.add("custom"); $("mTitleState").textContent = img.name; }
-    else { ci.style.display = "none"; ci.removeAttribute("src"); $("title").classList.remove("custom"); $("mTitleState").textContent = "기본 화면"; }
-  }catch(e){ $("mIntroState").textContent = "이 브라우저에서는 저장할 수 없음"; }
+  for (const k in MEDIA){
+    const M = MEDIA[k]; let v = null, note = M.base;
+    try{ v = await mediaGet(k); if (v) note = v.name; }catch(e){ note = "이 브라우저에서는 저장할 수 없음"; }
+    const old = mediaURL[k]; mediaURL[k] = v ? URL.createObjectURL(v.blob) : "";
+    const src = mediaURL[k] || M.src;
+    $("ms_" + k).textContent = note; $("ms_" + k).closest(".mrow").classList.toggle("on", !!v);
+    document.querySelector(`[data-reset="${k}"]`).disabled = !v;
+    if (k === "intro"){ if ($("introVideo").getAttribute("src") !== src) $("introVideo").src = src; }
+    else if (k === "ending"){ if (src) $("endVideo").src = src; else $("endVideo").removeAttribute("src"); }
+    else {
+      const th = $("th_" + k); if (src) th.src = src; else th.removeAttribute("src"); th.hidden = !src;
+      if (k === "title"){ const c = $("customTitle"); if (src) c.src = src; else c.removeAttribute("src"); c.style.display = src ? "block" : "none"; $("title").classList.toggle("custom", !!src); }
+      else { $(M.el).src = src; $(M.el).classList.toggle("own", !!v); }
+    }
+    if (old) URL.revokeObjectURL(old);
+  }
+}
+// 이 브라우저에서 열리는 파일인지 먼저 확인 (열리지 않으면 행사 때 빈 화면이 되므로 저장하지 않음)
+function mediaOK(file, video){
+  return new Promise(res => {
+    const u = URL.createObjectURL(file), el = video ? document.createElement("video") : new Image();
+    const fin = ok => { clearTimeout(t); el.onerror = el.onload = el.onloadeddata = null; el.removeAttribute("src"); URL.revokeObjectURL(u); res(ok); };
+    const t = setTimeout(() => fin(false), 15000);
+    el.onerror = () => fin(false);
+    if (video){ el.muted = true; el.preload = "auto"; el.onloadeddata = () => fin(el.videoWidth > 0); } else el.onload = () => fin(true);
+    el.src = u;
+  });
 }
 async function saveMedia(k, file){
   if (!file) return;
-  try{ await mediaSet(k, { blob: file, name: file.name }); await applyMedia(); toast(`${k === "intro" ? "오프닝 영상" : "첫 화면"}을 바꿨습니다. (이 PC에만 적용)`); }
+  const M = MEDIA[k];
+  if (!await mediaOK(file, M.video)){ toast(M.video ? "이 브라우저에서 재생할 수 없는 영상입니다. MP4(H.264) 파일로 바꿔서 골라 주세요." : "열 수 없는 그림입니다. PNG나 JPG 파일을 골라 주세요."); return; }
+  try{ await mediaSet(k, { blob: file, name: file.name }); await applyMedia(); toast(`${M.name}: 바꾼 파일을 이 PC에 저장했습니다.`); }
   catch(e){ toast("저장하지 못했습니다. 파일이 너무 크거나 브라우저 저장 공간이 부족할 수 있습니다."); }
 }
-$("mIntro").onchange = e => saveMedia("intro", e.target.files[0]);
-$("mTitle").onchange = e => saveMedia("title", e.target.files[0]);
-$("mIntroReset").onclick = async () => { await mediaSet("intro", null).catch(()=>{}); applyMedia(); toast("기본 오프닝 영상으로 되돌렸습니다."); };
-$("mTitleReset").onclick = async () => { await mediaSet("title", null).catch(()=>{}); applyMedia(); toast("기본 첫 화면으로 되돌렸습니다."); };
+$("media").addEventListener("change", e => { const f = e.target.files[0]; saveMedia(e.target.closest("[data-media]").dataset.media, f); e.target.value = ""; });
+$("media").addEventListener("click", async e => {
+  const b = e.target.closest("[data-reset],[data-play]"); if (!b) return;
+  if (b.dataset.play){ closeMedia(); audioUnlock(); if (b.dataset.play === "intro") playIntro(true); else openEnding(true); return; }
+  const k = b.dataset.reset;
+  try{ await mediaSet(k, null); await applyMedia(); toast(`${MEDIA[k].name}: 기본으로 되돌렸습니다.`); }catch(e){ toast("되돌리지 못했습니다. 새로고침한 뒤 다시 눌러 주세요."); }
+});
+function openMedia(){ $("media").classList.add("open"); $("media").firstElementChild.focus(); }
+function closeMedia(){ $("media").classList.remove("open"); }
+$("openMedia").onclick = openMedia; $("closeMedia").onclick = closeMedia;
+$("toTitle").onclick = showTitle;
 applyMedia();
 
 /* ---------- 엑셀 양식 내려받기 ---------- */
@@ -1386,9 +1481,21 @@ $("endBtn").addEventListener("click", () => {
   disarmEnd(); setMenu(false); openEnding();
 });
 let confT = null, parts = [];
-function openEnding(){
+let endTrial = false;
+function openEnding(trial = false){
+  endTrial = trial;
   run++; clearInterval(timer); if (synth) synth.cancel(); stopSfx(); introFade();
   $("ending").classList.remove("hide");
+  if (mediaURL.ending){              // 이 PC에서 고른 엔딩 영상: 끝나면 마지막 장면에 멈춰 있음
+    const v = $("endVideo"), id = run; $("ending").classList.add("own");
+    v.currentTime = 0; v.volume = S.sfx;
+    const basic = () => { if (id === run && $("ending").classList.contains("own")){ $("ending").classList.remove("own"); endingBasic(); } };   // 재생이 안 되면 기본 축하 화면
+    v.onerror = basic; const pr = v.play(); if (pr) pr.catch(basic);
+    return;
+  }
+  endingBasic();
+}
+function endingBasic(){
   const a = sndEl.ending;
   if (a && S.sfx > 0){ try{ a.currentTime = 0; a.volume = S.sfx * 0.9; a.play().catch(()=>{}); }catch(e){} }
   // 음악 먼저 → 4초 뒤 "축하합니다!"와 종이 조각
@@ -1400,8 +1507,9 @@ function openEnding(){
 let endShowT = null;
 function closeEnding(){
   $("ending").classList.add("hide"); $("ending").classList.remove("go"); clearTimeout(endShowT); cancelAnimationFrame(confT);
+  const v = $("endVideo"); v.onerror = null; try{ v.pause(); }catch(e){} $("ending").classList.remove("own");
   const a = sndEl.ending; if (a){ try{ a.pause(); }catch(e){} }
-  goIdle();
+  goIdle(); if (endTrial){ endTrial = false; openMedia(); }
 }
 function startConfetti(){
   const c = $("confetti"), x = c.getContext("2d");
