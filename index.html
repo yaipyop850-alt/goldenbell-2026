@@ -1470,6 +1470,7 @@ applyMedia();
 
 /* ---------- 사회자 화면: 노트북에 두는 새 창. 정답, 해설, 다음 문제를 보며 진행 ----------
    소리와 진행은 모두 이 창(프로젝터)이 맡고, 새 창은 보여 주기와 단추만 맡음 */
+const HOST_COVER = "정답은 가려 두었습니다. 이 창이 노트북 화면에 있으면 위의 '정답 보이기'를 누르세요.";
 let hostW = null, hostTimer = null, hostSig = "", hostShow = false;
 const hostOn = () => !!(hostW && !hostW.closed);
 const HOST_CSS = `
@@ -1552,7 +1553,7 @@ function hostQ(q){
   const memo = [hostShow && q.question.includes("[[") ? "노란 부분은 학생 화면에 보이지 않습니다." : "", q.image && q.imageOnly ? "학생 화면에는 그림만 나옵니다." : "", q.instr && !q.instrOK ? "지시: " + q.instr : ""].filter(Boolean);
   return `<div class="q">${layoutQuestion(esc(q.question).replace(/\[\[(.*?)\]\]/gs, hostShow ? "<mark>$1</mark>" : "<mark>가린 글</mark>"))}</div>` +
     (q.image ? `<img src="${esc(new URL(q.image, location.href).href)}" alt="">` : "") + memo.map(t => `<div class="memo">${esc(t)}</div>`).join("") +
-    (hostShow ? `<div class="a">정답<b>${esc(q.answer)}</b>${esc(q.explanation || "")}</div>` : `<div class="a">정답은 가려 두었습니다. 이 창이 노트북 화면에 있으면 위의 '정답 보이기'를 누르세요.</div>`);
+    (hostShow ? `<div class="a">정답<b>${esc(q.answer)}</b>${esc(q.explanation || "")}</div>` : `<div class="a">${HOST_COVER}</div>`);
 }
 function hostSync(){
   if (!hostOn()){
@@ -1572,7 +1573,7 @@ function hostSync(){
   h("hShow").textContent = hostShow ? "정답 가리기" : "정답 보이기";
   const cue = s !== "play" ? "" : state === "wment" ? "말할 차례: 정답을 써주세요!" : state === "wraise" ? "말할 차례: 정답판을 들어주세요!" : "";
   h("hCue").textContent = cue; h("hCue").hidden = !cue;
-  h("hNow").innerHTML = `<h2>지금 문제</h2>${hostQ(q)}`;
+  h("hNow").innerHTML = `<h2>지금 문제</h2>${hostShow || (s === "play" && state !== "idle") ? hostQ(q) : "문제와 " + HOST_COVER}`;
   h("hNext").innerHTML = `<h2>다음 문제${nx ? ` (${at+2}번)` : ""}</h2>${!nx ? "마지막 문제입니다." : hostShow ? hostQ(nx) : "정답과 함께 가려 두었습니다."}`;
   const m = h("hMain");
   m.textContent = (s === "ending" ? "진행 화면으로" : s === "intro" ? "영상 건너뛰기" : s === "title" ? (introOn ? "1번 문제로" : "인트로 음악 틀기") : b.querySelector("span").textContent) + (s === "play" && b.disabled ? "" : " →");
